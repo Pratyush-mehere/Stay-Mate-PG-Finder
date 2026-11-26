@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayMate – Student PG & Hostel Finder</title>
+
+  <!-- Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+    }
+
+    /* Hero Section Styling */
+    .hero-section {
+      background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.72)),
+                  url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      color: #fff;
+      padding: 95px 0 85px;
+    }
+
+    .search-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* PG Card Styling */
+    .pg-card {
+      border: none;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pg-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .pg-card img {
+      height: 210px;
+      object-fit: cover;
+    }
+
+    .amenity-badge {
+      background-color: #eef2ff;
+      color: #3730a3;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 2px 2px 2px 0;
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary fs-4" href="#">
+        <i class="bi bi-houses-fill me-1"></i>StayMate
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link active fw-semibold" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#pg-listings">Explore PGs</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#features">Why StayMate</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2">
+            <button class="btn btn-primary btn-sm px-3 py-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Any Available PG')">
+              <i class="bi bi-calendar-check me-1"></i>Book a Visit
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. HERO SECTION + SEARCH FILTER BAR -->
+  <section id="home" class="hero-section text-center">
+    <div class="container">
+      <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-semibold">
+        Zero Brokerage • 100% Verified Student Stays
+      </span>
+      <h1 class="display-5 fw-bold mb-3">Find Your Second Home Near Campus</h1>
+      <p class="lead text-light mb-4 mx-auto" style="max-width: 650px;">
+        Compare verified PGs and hostels around Hingna Road, Dharampeth, and Sitabuldi with transparent rent, hygienic mess, and high-speed Wi-Fi.
+      </p>
+
+      <!-- Search Bar Card -->
+      <div class="search-box mx-auto text-start" style="max-width: 850px;">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold mb-1">Select Area</label>
+            <select id="areaFilter" class="form-select">
+              <option value="all">All Areas (Nagpur)</option>
+              <option value="Hingna Road">Hingna Road (Near RBU)</option>
+              <option value="Dharampeth">Dharampeth</option>
+              <option value="Sitabuldi">Sitabuldi</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold mb-1">Category</label>
+            <select id="genderFilter" class="form-select">
+              <option value="all">Boys & Girls</option>
+              <option value="Boys">Boys PG</option>
+              <option value="Girls">Girls PG</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-grid">
+            <label class="form-label text-white small mb-1 d-none d-md-block">Search</label>
+            <button class="btn btn-primary py-2 fw-semibold" onclick="filterPGs()">
+              <i class="bi bi-search me-1"></i>Search PGs
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED PG CARDS GRID -->
+  <section id="pg-listings" class="py-5">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Featured Student PGs</h2>
+          <p class="text-muted mb-0">Handpicked stays with top student ratings</p>
+        </div>
+        <span id="resultCount" class="badge bg-secondary-subtle text-dark px-3 py-2">Showing 6 PGs</span>
+      </div>
+
+      <div class="row g-4" id="pgGrid">
+        <!-- PG Card 1 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Hingna Road" data-gender="Boys">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Sunrise Boys Hostel">
+              <span class="badge bg-success position-absolute top-0 start-0 m-3">Verified</span>
+              <span class="badge bg-primary position-absolute top-0 end-0 m-3">Boys</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">Sunrise Boys Hostel</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.8</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Hingna Road • 0.8 km from Campus</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-wifi"></i> 100 Mbps Wi-Fi</span>
+                <span class="amenity-badge"><i class="bi bi-cup-hot"></i> 3-Time Mess</span>
+                <span class="amenity-badge"><i class="bi bi-snow"></i> AC / Cooler</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹6,500</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Sunrise Boys Hostel')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PG Card 2 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Hingna Road" data-gender="Girls">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt=" Blossom Girls Residency">
+              <span class="badge bg-success position-absolute top-0 start-0 m-3">Verified</span>
+              <span class="badge bg-danger position-absolute top-0 end-0 m-3">Girls</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">Blossom Girls Residency</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.9</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Hingna Road • 0.5 km from Campus</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-shield-check"></i> 24x7 Security</span>
+                <span class="amenity-badge"><i class="bi bi-wifi"></i> Free Wi-Fi</span>
+                <span class="amenity-badge"><i class="bi bi-droplet"></i> RO Water</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹7,200</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Blossom Girls Residency')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PG Card 3 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Dharampeth" data-gender="Boys">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Urban Nest Co-Living">
+              <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3">2 Beds Left</span>
+              <span class="badge bg-primary position-absolute top-0 end-0 m-3">Boys</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">Urban Nest Co-Living</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.6</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Dharampeth • Near Metro Station</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-lightning-charge"></i> Power Backup</span>
+                <span class="amenity-badge"><i class="bi bi-wifi"></i> High-Speed Wi-Fi</span>
+                <span class="amenity-badge"><i class="bi bi-tv"></i> Common Lounge</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹8,000</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Urban Nest Co-Living')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PG Card 4 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Dharampeth" data-gender="Girls">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Scholar's Haven PG">
+              <span class="badge bg-success position-absolute top-0 start-0 m-3">Verified</span>
+              <span class="badge bg-danger position-absolute top-0 end-0 m-3">Girls</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">Scholar's Haven PG</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.7</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Dharampeth • Walking Distance Market</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-book"></i> Study Table</span>
+                <span class="amenity-badge"><i class="bi bi-cup-hot"></i> Breakfast + Dinner</span>
+                <span class="amenity-badge"><i class="bi bi-shield-lock"></i> Biometric Entry</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹7,500</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Scholar\'s Haven PG')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PG Card 5 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Sitabuldi" data-gender="Boys">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="MetroView Boys PG">
+              <span class="badge bg-success position-absolute top-0 start-0 m-3">Verified</span>
+              <span class="badge bg-primary position-absolute top-0 end-0 m-3">Boys</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">MetroView Boys PG</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.5</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Sitabuldi • 2 mins from Interchange</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-wifi"></i> Fiber Wi-Fi</span>
+                <span class="amenity-badge"><i class="bi bi-water"></i> Washing Machine</span>
+                <span class="amenity-badge"><i class="bi bi-bicycle"></i> Bike Parking</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹5,800</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('MetroView Boys PG')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PG Card 6 -->
+        <div class="col-md-6 col-lg-4 pg-item" data-area="Sitabuldi" data-gender="Girls">
+          <div class="card pg-card h-100 shadow-sm">
+            <div class="position-relative">
+              <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Lotus Comfort Stay">
+              <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3">Popular</span>
+              <span class="badge bg-danger position-absolute top-0 end-0 m-3">Girls</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="card-title fw-bold mb-0">Lotus Comfort Stay</h5>
+                <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> 4.8</span>
+              </div>
+              <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Sitabuldi • Central Location</p>
+              <div class="mb-3">
+                <span class="amenity-badge"><i class="bi bi-snow"></i> AC Rooms</span>
+                <span class="amenity-badge"><i class="bi bi-cup-hot"></i> Hygienic Mess</span>
+                <span class="amenity-badge"><i class="bi bi-shield-check"></i> CCTV</span>
+              </div>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fs-5 fw-bold text-dark">₹7,000</span><span class="text-muted small">/month</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#visitModal" onclick="setPGName('Lotus Comfort Stay')">
+                  Schedule Visit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WHY CHOOSE US SECTION -->
+  <section id="features" class="py-5 bg-white border-top">
+    <div class="container text-center">
+      <h2 class="fw-bold mb-2">Why Students Trust StayMate</h2>
+      <p class="text-muted mb-5">Designed specifically to solve student accommodation headaches</p>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 bg-light h-100">
+            <div class="feature-icon bg-primary-subtle text-primary mb-3">
+              <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <h5 class="fw-bold">100% Verified Listings</h5>
+            <p class="text-muted small mb-0">Every PG is physically inspected for cleanliness, safety, and genuine photos before listing.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 bg-light h-100">
+            <div class="feature-icon bg-success-subtle text-success mb-3">
+              <i class="bi bi-cash-coin"></i>
+            </div>
+            <h5 class="fw-bold">Zero Brokerage Fee</h5>
+            <p class="text-muted small mb-0">Connect directly with PG owners and schedule free visits without paying middleman charges.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-4 rounded-4 bg-light h-100">
+            <div class="feature-icon bg-warning-subtle text-warning mb-3">
+              <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <h5 class="fw-bold">Campus Proximity Filter</h5>
+            <p class="text-muted small mb-0">Find stays within walking distance of your college or nearest metro station in seconds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FOOTER -->
+  <footer id="contact" class="bg-dark text-light py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+      <div class="mb-2 mb-md-0">
+        <span class="fw-bold fs-5 text-primary"><i class="bi bi-houses-fill me-1"></i>StayMate</span>
+        <span class="text-secondary small ms-2">© 2026 Mini Project • RBU Student Team</span>
+      </div>
+      <div class="small text-secondary">
+        Need help? Email: <span class="text-light">support@staymate.in</span> | Nagpur, MH
+      </div>
+    </div>
+  </footer>
+
+  <!-- 6. SCHEDULE VISIT MODAL (Matches Figma Overlay) -->
+  <div class="modal fade" id="visitModal" tabindex="-1" aria-labelledby="visitModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold" id="visitModalLabel"><i class="bi bi-calendar2-check me-2"></i>Schedule a PG Visit</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="visitForm" onsubmit="submitVisit(event)">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Selected PG / Hostel</label>
+              <input type="text" id="selectedPGInput" class="form-control bg-light fw-bold" readonly value="Sunrise Boys Hostel" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Student Full Name</label>
+              <input type="text" id="studentName" class="form-control" placeholder="e.g., Rohan Sharma" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Phone / WhatsApp Number</label>
+              <input type="tel" id="studentPhone" class="form-control" placeholder="e.g., 9876543210" pattern="[0-9]{10}" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Preferred Date</label>
+                <input type="date" id="visitDate" class="form-control" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold small">Sharing Type</label>
+                <select class="form-select">
+                  <option>Single Sharing</option>
+                  <option selected>Double Sharing</option>
+                  <option>Triple Sharing</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-primary py-2 fw-semibold">Confirm Free Visit</button>
+            </div>
+          </form>
+
+          <!-- Success Alert (Hidden initially) -->
+          <div id="bookingSuccess" class="text-center py-3 d-none">
+            <i class="bi bi-check-circle-fill text-success display-4 mb-2"></i>
+            <h5 class="fw-bold">Visit Scheduled Successfully!</h5>
+            <p class="text-muted small mb-3" id="successMessage"></p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" onclick="resetForm()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Interactive Filtering & Modal Script -->
+  <script>
+    // Set selected PG name inside Modal
+    function setPGName(pgName) {
+      resetForm();
+      document.getElementById('selectedPGInput').value = pgName;
+    }
+
+    // Filter PG Cards by Area and Gender
+    function filterPGs() {
+      const area = document.getElementById('areaFilter').value;
+      const gender = document.getElementById('genderFilter').value;
+      const cards = document.querySelectorAll('.pg-item');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const cardArea = card.getAttribute('data-area');
+        const cardGender = card.getAttribute('data-gender');
+
+        const areaMatch = (area === 'all' || cardArea === area);
+        const genderMatch = (gender === 'all' || cardGender === gender);
+
+        if (areaMatch && genderMatch) {
+          card.classList.remove('d-none');
+          visibleCount++;
+        } else {
+          card.classList.add('d-none');
+        }
+      });
+
+      document.getElementById('resultCount').textContent = `Showing ${visibleCount} PG${visibleCount !== 1 ? 's' : ''}`;
+      document.getElementById('pg-listings').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Handle Modal Form Submission
+    function submitVisit(event) {
+      event.preventDefault();
+      const name = document.getElementById('studentName').value;
+      const pg = document.getElementById('selectedPGInput').value;
+      const date = document.getElementById('visitDate').value;
+
+      document.getElementById('visitForm').classList.add('d-none');
+      document.getElementById('bookingSuccess').classList.remove('d-none');
+      document.getElementById('successMessage').textContent =
+        `Thank you, ${name}! Your visit to ${pg} is confirmed for ${date}. Owner contact details have been sent to your phone.`;
+    }
+
+    // Reset Modal back to form view
+    function resetForm() {
+      document.getElementById('visitForm').reset();
+      document.getElementById('visitForm').classList.remove('d-none');
+      document.getElementById('bookingSuccess').classList.add('d-none');
+    }
+  </script>
+</body>
+</html>
